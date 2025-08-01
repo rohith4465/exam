@@ -129,7 +129,7 @@ export default function Dashboard() {
                   Neural Command Center
                 </h1>
                 <p className="text-sm text-cyan-300 font-mono">
-                  Welcome back, {user?.firstName || 'Neural Programmer'}
+                  Welcome back, {(user as any)?.firstName || 'Neural Programmer'}
                 </p>
               </div>
             </div>

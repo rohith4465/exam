@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { NeuralNavigation } from "@/components/neural-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -260,7 +261,9 @@ console.log('🌌 Neural JavaScript Matrix Activated!');`);
   }
 
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+    <>
+      <NeuralNavigation />
+      <div className="min-h-screen bg-black text-white relative overflow-hidden">
       {/* Neural Background */}
       <div className="fixed inset-0 bg-gradient-to-br from-purple-900/10 via-blue-900/10 to-cyan-900/10" />
       <div className="fixed inset-0 opacity-5">
@@ -462,5 +465,6 @@ console.log('🌌 Neural JavaScript Matrix Activated!');`);
         </div>
       </div>
     </div>
+    </>
   );
 }

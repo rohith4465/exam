@@ -1,348 +1,384 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import Header from "@/components/layout/header";
-import Sidebar from "@/components/layout/sidebar";
+import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { NeuralNavigation } from "@/components/neural-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Clock, Trophy, BookOpen } from "lucide-react";
+import { 
+  Brain, 
+  FileText, 
+  Calendar, 
+  Clock, 
+  Target, 
+  BookOpen, 
+  Award,
+  Sparkles,
+  Download,
+  Eye,
+  CheckCircle2,
+  Archive,
+  Timer
+} from "lucide-react";
+import { Link } from "wouter";
+
+interface QuestionPaper {
+  id: string;
+  title: string;
+  examType: string;
+  year: number;
+  month: string;
+  duration: number;
+  totalMarks: number;
+  questionsCount: number;
+  isSolved: boolean;
+}
+
+const examTypeColors: Record<string, string> = {
+  "midterm": "bg-blue-500/20 text-blue-400 border-blue-400/50",
+  "final": "bg-purple-500/20 text-purple-400 border-purple-400/50",
+  "supplementary": "bg-orange-500/20 text-orange-400 border-orange-400/50"
+};
 
 export default function Questions() {
-  const { user } = useAuth();
+  const { toast } = useToast();
+  const { isAuthenticated, isLoading } = useAuth();
 
-  const { data: questionPapers, isLoading } = useQuery({
-    queryKey: ["/api/question-papers"],
-    enabled: !!user,
+  const { data: questionPapers, isLoading: papersLoading } = useQuery({
+    queryKey: ['/api/question-papers'],
+    enabled: isAuthenticated,
   });
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+  }, [isAuthenticated, isLoading, toast]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <Header />
-        <div className="flex pt-16">
-          <Sidebar />
-          <main className="flex-1 ml-64 p-8">
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
-              <p className="mt-4 text-gray-600 dark:text-gray-400">Loading question papers...</p>
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-center">
+          <div className="relative">
+            <div className="w-32 h-32 border-4 border-cyan-500/30 rounded-full animate-spin">
+              <div className="absolute inset-2 border-4 border-purple-500/30 rounded-full animate-spin" style={{ animationDirection: 'reverse' }}>
+                <div className="absolute inset-2 border-4 border-pink-500/30 rounded-full animate-spin">
+                  <div className="absolute inset-4 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
+                    <Brain className="text-white text-xl animate-pulse" />
+                  </div>
+                </div>
+              </div>
             </div>
-          </main>
+          </div>
+          <p className="mt-6 text-cyan-400 text-xl font-mono">Loading Neural Archives...</p>
+          <p className="text-gray-400 text-sm mt-2">Accessing quantum examination database...</p>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header />
-      <div className="flex pt-16">
-        <Sidebar />
-        <main className="flex-1 ml-64 p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Previous Year Questions</h1>
-            <p className="text-gray-600 dark:text-gray-400">Practice with solved exam papers from past years</p>
-          </div>
+  if (!isAuthenticated) {
+    return null;
+  }
 
-          {/* Search and Filters */}
-          <div className="mb-6">
-            <div className="flex items-center space-x-4">
-              <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input placeholder="Search question papers..." className="pl-9" />
+  const groupedPapers = (questionPapers as QuestionPaper[] || []).reduce((acc: Record<string, QuestionPaper[]>, paper: QuestionPaper) => {
+    if (!acc[paper.examType]) {
+      acc[paper.examType] = [];
+    }
+    acc[paper.examType].push(paper);
+    return acc;
+  }, {});
+
+  return (
+    <>
+      <NeuralNavigation />
+      <div className="min-h-screen bg-black text-white relative overflow-hidden">
+      {/* Neural Background */}
+      <div className="fixed inset-0 bg-gradient-to-br from-purple-900/10 via-blue-900/10 to-cyan-900/10" />
+      <div className="fixed inset-0 opacity-5">
+        {[...Array(50)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-px h-px bg-cyan-400 rounded-full animate-pulse"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 4}s`,
+              animationDuration: `${1 + Math.random() * 3}s`
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center mb-6">
+            <div className="relative">
+              <div className="w-16 h-16 bg-gradient-to-r from-purple-400 via-pink-500 to-cyan-400 rounded-xl flex items-center justify-center">
+                <FileText className="text-white text-2xl animate-pulse" />
               </div>
-              <Button variant="outline">Filter by Year</Button>
-              <Button variant="outline">Filter by Type</Button>
+              <div className="absolute -inset-2 bg-gradient-to-r from-purple-400 to-cyan-400 rounded-xl blur opacity-30 animate-pulse" />
             </div>
           </div>
+          
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent mb-4">
+            Neural Question Archives
+          </h1>
+          <p className="text-gray-300 text-lg max-w-2xl mx-auto">
+            Access the quantum repository of past examination papers. Each question contains neural patterns of consciousness testing across multiple dimensional realities.
+          </p>
+        </div>
 
-          <Tabs defaultValue="all" className="space-y-6">
-            <TabsList>
-              <TabsTrigger value="all">All Papers</TabsTrigger>
-              <TabsTrigger value="solved">Solved</TabsTrigger>
-              <TabsTrigger value="practice">Practice</TabsTrigger>
-              <TabsTrigger value="new">New</TabsTrigger>
-            </TabsList>
+        {/* Statistics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <Card className="bg-black/40 border border-blue-400/20 backdrop-blur-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                  <Archive className="text-blue-400 text-lg" />
+                </div>
+                <div>
+                  <p className="text-blue-400 text-sm font-medium">Total Papers</p>
+                  <p className="text-white text-xl font-bold">{(questionPapers as QuestionPaper[] || []).length}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-            <TabsContent value="all" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* Mock question papers - replace with actual data */}
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <CardTitle className="text-lg">Jan 2024 Paper</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">IWP Mid-term Exam</p>
-                      </div>
-                      <Badge variant="default" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                        Solved
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Questions:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">25</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">2 hours</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Your Best Score:</span>
-                        <span className="text-green-600 font-semibold">18/25 (72%)</span>
-                      </div>
-                      <Button className="w-full mt-4">
-                        Review Answers
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+          <Card className="bg-black/40 border border-green-400/20 backdrop-blur-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
+                  <CheckCircle2 className="text-green-400 text-lg" />
+                </div>
+                <div>
+                  <p className="text-green-400 text-sm font-medium">Solved</p>
+                  <p className="text-white text-xl font-bold">
+                    {(questionPapers as QuestionPaper[] || []).filter((p: QuestionPaper) => p.isSolved).length}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <CardTitle className="text-lg">Nov 2023 Paper</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">IWP Final Exam</p>
-                      </div>
-                      <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
-                        Practice
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Questions:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">30</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">3 hours</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Attempts:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">2</span>
-                      </div>
-                      <Button className="w-full mt-4">
-                        Start Practice
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+          <Card className="bg-black/40 border border-purple-400/20 backdrop-blur-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                  <Target className="text-purple-400 text-lg" />
+                </div>
+                <div>
+                  <p className="text-purple-400 text-sm font-medium">Total Questions</p>
+                  <p className="text-white text-xl font-bold">
+                    {(questionPapers as QuestionPaper[] || []).reduce((sum: number, p: QuestionPaper) => sum + p.questionsCount, 0)}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <CardTitle className="text-lg">May 2023 Paper</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">IWP Supplementary</p>
-                      </div>
-                      <Badge variant="outline" className="bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
-                        New
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Questions:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">20</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">2 hours</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Difficulty:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">Medium</span>
-                      </div>
-                      <Button variant="outline" className="w-full mt-4">
-                        View Questions
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+          <Card className="bg-black/40 border border-yellow-400/20 backdrop-blur-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+                  <Award className="text-yellow-400 text-lg" />
+                </div>
+                <div>
+                  <p className="text-yellow-400 text-sm font-medium">Total Marks</p>
+                  <p className="text-white text-xl font-bold">
+                    {(questionPapers as QuestionPaper[] || []).reduce((sum: number, p: QuestionPaper) => sum + p.totalMarks, 0)}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-                {/* More question papers... */}
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <CardTitle className="text-lg">Dec 2022 Paper</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">IWP Final Exam</p>
-                      </div>
-                      <Badge variant="default" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                        Solved
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Questions:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">28</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">3 hours</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Your Best Score:</span>
-                        <span className="text-green-600 font-semibold">24/28 (86%)</span>
-                      </div>
-                      <Button className="w-full mt-4">
-                        Review Answers
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+        {/* Question Papers */}
+        <Tabs defaultValue="all" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 bg-gray-800/50 border border-gray-700/50">
+            <TabsTrigger value="all" className="data-[state=active]:bg-cyan-500/20 data-[state=active]:text-cyan-400">
+              All Papers
+            </TabsTrigger>
+            <TabsTrigger value="midterm" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">
+              Midterm
+            </TabsTrigger>
+            <TabsTrigger value="final" className="data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400">
+              Final
+            </TabsTrigger>
+            <TabsTrigger value="supplementary" className="data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400">
+              Supplementary
+            </TabsTrigger>
+          </TabsList>
 
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <CardTitle className="text-lg">Jun 2022 Paper</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">IWP Mid-term Exam</p>
-                      </div>
-                      <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
-                        Practice
-                      </Badge>
+          <TabsContent value="all" className="space-y-4">
+            {papersLoading ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-6 animate-pulse">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="h-6 bg-gray-700 rounded w-1/3"></div>
+                      <div className="h-6 bg-gray-700 rounded w-20"></div>
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Questions:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">22</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">2 hours</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Attempts:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">0</span>
-                      </div>
-                      <Button className="w-full mt-4">
-                        Start Practice
-                      </Button>
+                    <div className="space-y-2 mb-4">
+                      <div className="h-4 bg-gray-700 rounded"></div>
+                      <div className="h-4 bg-gray-700 rounded w-2/3"></div>
                     </div>
-                  </CardContent>
-                </Card>
+                    <div className="h-10 bg-gray-700 rounded"></div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {(questionPapers as QuestionPaper[] || []).map((paper: QuestionPaper) => (
+                  <Card key={paper.id} className="bg-black/40 border border-gray-600/30 backdrop-blur-sm hover:border-cyan-400/50 transition-all duration-300 group">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between mb-3">
+                        <Badge className={examTypeColors[paper.examType] || "bg-gray-500/20 text-gray-400"}>
+                          {paper.examType}
+                        </Badge>
+                        {paper.isSolved && (
+                          <Badge className="bg-green-500/20 text-green-400 border-green-400/50">
+                            <CheckCircle2 className="mr-1 h-3 w-3" />
+                            Solved
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      <CardTitle className="text-white text-lg group-hover:text-cyan-400 transition-colors">
+                        {paper.title}
+                      </CardTitle>
+                      
+                      <div className="grid grid-cols-2 gap-4 text-sm text-gray-400 mt-3">
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4" />
+                          <span>{paper.month} {paper.year}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Timer className="w-4 h-4" />
+                          <span>{paper.duration} min</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <BookOpen className="w-4 h-4" />
+                          <span>{paper.questionsCount} questions</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Target className="w-4 h-4" />
+                          <span>{paper.totalMarks} marks</span>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    
+                    <CardContent className="pt-0">
+                      <div className="flex space-x-2">
+                        <Link href={`/questions/${paper.id}`} className="flex-1">
+                          <Button className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 transition-opacity">
+                            <Eye className="mr-2 h-4 w-4" />
+                            View Questions
+                          </Button>
+                        </Link>
+                        
+                        <Button variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
 
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <CardTitle className="text-lg">Jan 2022 Paper</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">IWP Supplementary</p>
+          {Object.entries(groupedPapers).map(([examType, papers]) => (
+            <TabsContent key={examType} value={examType} className="space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {(papers as QuestionPaper[]).map((paper: QuestionPaper) => (
+                  <Card key={paper.id} className="bg-black/40 border border-gray-600/30 backdrop-blur-sm hover:border-cyan-400/50 transition-all duration-300 group">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between mb-3">
+                        <Badge className={examTypeColors[paper.examType] || "bg-gray-500/20 text-gray-400"}>
+                          {paper.examType}
+                        </Badge>
+                        {paper.isSolved && (
+                          <Badge className="bg-green-500/20 text-green-400 border-green-400/50">
+                            <CheckCircle2 className="mr-1 h-3 w-3" />
+                            Solved
+                          </Badge>
+                        )}
                       </div>
-                      <Badge variant="outline" className="bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
-                        New
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Questions:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">18</span>
+                      
+                      <CardTitle className="text-white text-lg group-hover:text-cyan-400 transition-colors">
+                        {paper.title}
+                      </CardTitle>
+                      
+                      <div className="grid grid-cols-2 gap-4 text-sm text-gray-400 mt-3">
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4" />
+                          <span>{paper.month} {paper.year}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Timer className="w-4 h-4" />
+                          <span>{paper.duration} min</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <BookOpen className="w-4 h-4" />
+                          <span>{paper.questionsCount} questions</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Target className="w-4 h-4" />
+                          <span>{paper.totalMarks} marks</span>
+                        </div>
                       </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">2 hours</span>
+                    </CardHeader>
+                    
+                    <CardContent className="pt-0">
+                      <div className="flex space-x-2">
+                        <Link href={`/questions/${paper.id}`} className="flex-1">
+                          <Button className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 transition-opacity">
+                            <Eye className="mr-2 h-4 w-4" />
+                            View Questions
+                          </Button>
+                        </Link>
+                        
+                        <Button variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
+                          <Download className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Difficulty:</span>
-                        <span className="text-gray-900 dark:text-white font-medium">Easy</span>
-                      </div>
-                      <Button variant="outline" className="w-full mt-4">
-                        View Questions
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </TabsContent>
+          ))}
+        </Tabs>
 
-            <TabsContent value="solved">
-              <div className="text-center py-12">
-                <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                  Your Solved Papers
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Papers you've completed with solutions
-                </p>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="practice">
-              <div className="text-center py-12">
-                <Clock className="w-16 h-16 text-blue-500 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                  Practice Papers
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Papers available for practice with timer
-                </p>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="new">
-              <div className="text-center py-12">
-                <BookOpen className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                  New Papers
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Recently added question papers
-                </p>
-              </div>
-            </TabsContent>
-          </Tabs>
-
-          {/* Quick Stats */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-4 gap-6">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-gray-900 dark:text-white">12</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Papers Solved</div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">78%</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Average Score</div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">5</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Practice Mode</div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">3</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">New Papers</div>
-                </div>
-              </CardContent>
-            </Card>
+        {/* Neural Status */}
+        <div className="mt-12 text-center">
+          <div className="inline-flex items-center space-x-4 bg-gray-800/30 border border-purple-400/20 rounded-full px-6 py-3 backdrop-blur-sm">
+            <div className="flex items-center space-x-2">
+              <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" />
+              <span className="text-purple-400 text-sm">Neural Archives Connected</span>
+            </div>
+            <div className="w-px h-4 bg-gray-600" />
+            <div className="flex items-center space-x-2">
+              <Sparkles className="w-4 h-4 text-cyan-400" />
+              <span className="text-cyan-400 text-sm">Quantum Database: Active</span>
+            </div>
           </div>
-        </main>
+        </div>
       </div>
     </div>
+    </>
   );
 }

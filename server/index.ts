@@ -37,6 +37,14 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Seed the neural database
+  try {
+    const { seedDatabase } = await import("./seedData");
+    await seedDatabase();
+  } catch (error) {
+    console.log("Neural matrix already initialized or seed failed:", (error as Error).message);
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

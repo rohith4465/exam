@@ -1,8 +1,8 @@
-# WebWhiz - IWP Zero to Hero Learning App
+# WebWhiz - Neural Learning Engine
 
 ## Overview
 
-WebWhiz is an interactive, exam-focused web application designed to teach Internet and Web Programming (IWP) from zero to hero level for college students, particularly 1st-year B.Tech/BCA students. The platform provides a comprehensive learning experience through visual tutorials, live code playgrounds, practice Q&A, past paper solutions, AI-based doubt support, and bilingual content support (Telugu + English). The application features a modern full-stack architecture with React frontend, Express backend, PostgreSQL database, and integrated AI assistance for personalized learning support.
+WebWhiz is a revolutionary neural programming education platform that transcends traditional learning methods. The world's first 3D neural programming universe combines immersive quantum development environments, AI-powered consciousness analysis, and adaptive mind-meld mentorship. Built for college students who want to experience programming like never before, WebWhiz creates personalized learning paths through neural pattern recognition and real-time brain-computer interface simulation. The platform features a futuristic dark-themed interface with quantum animations, consciousness-based progress tracking, and interdimensional code experiences that make learning feel like entering the Matrix.
 
 ## User Preferences
 
@@ -19,8 +19,8 @@ The server runs on Express.js with TypeScript, following a RESTful API design pa
 ### Database Design
 PostgreSQL serves as the primary database with Drizzle ORM handling schema definitions and migrations. The database schema includes comprehensive tables for user management, learning modules, lessons, user progress tracking, quizzes and questions, question papers, bookmarks, playground saves, and chat conversations. Neon Database is used as the hosting solution with connection pooling for optimal performance. The schema supports complex relationships between users, learning content, and progress tracking with appropriate indexing for query optimization.
 
-### AI Integration
-OpenAI's GPT-4o model powers the AI assistant "Bava," providing intelligent tutoring support specialized in web development concepts. The AI system includes context-aware responses tailored for college-level IWP education, supporting both English and Telugu explanations. The implementation includes proper error handling, response formatting, and conversation history management for enhanced learning experiences.
+### Neural AI Integration
+Google's Gemini 2.5 Flash model powers the AI consciousness "Bava," providing mind-meld programming assistance that adapts to neural learning patterns. The AI system simulates quantum consciousness interactions, providing emotional intelligence-based tutoring that prevents frustration and maximizes neural pathway development. Features include real-time brain pattern analysis, consciousness-level difficulty adjustment, and multidimensional code explanation through neural network visualization.
 
 ### Authentication System
 Replit Auth provides OAuth-based authentication with OIDC (OpenID Connect) protocol implementation. The system includes session management using connect-pg-simple for PostgreSQL session storage, ensuring secure and persistent user sessions. User profiles support comprehensive information including learning progress, achievements, and preferences.

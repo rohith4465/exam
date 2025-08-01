@@ -1,0 +1,133 @@
+Project Title: WebWhiz – IWP Zero to Hero Learning App
+🧠 GOAL:
+To build an interactive, exam-focused, beginner-friendly web application that teaches Internet and Web Programming (IWP) from scratch to college students (especially 1st-year B.Tech/BCA) using:
+
+Visual tutorials
+
+Code playgrounds
+
+Practice Q&A
+
+Past paper answers
+
+AI-based doubt support
+
+Telugu + English (Tenglish) language support
+
+🧩 CORE FEATURES:
+1. 📚 Module-Based Learning (HTML to Node.js)
+6 modules (HTML, CSS, JS, DOM, PHP, Node, JSON, Web Security)
+
+Each with:
+
+Simple explanations
+
+Examples + diagrams
+
+Real exam Q&A
+
+Bookmark & Notes options
+
+2. 💻 Live Coding Playground
+HTML/CSS/JS editor with preview panel
+
+Run and test code inside browser
+
+Save examples to profile
+
+3. 📹 Bite-sized Video Lessons
+Each concept (like “what is a form tag?”) gets a 2–3 minute lesson
+
+Explanations in Telugu + English (toggle switch)
+
+Doubt-solving at the end of each video
+
+4. 🧪 Practice & Test Mode
+MCQs, Fill in the Blanks, True/False
+
+Module-wise quizzes and “Final Exam Mode”
+
+Live timer + leaderboard for motivation
+
+5. 🧾 Previous Year Question Paper Bank
+Jan 2024, Nov 2023, etc. → solved answers
+
+Show how to write answers in exam (coding + theory format)
+
+Bookmark tough Qs
+
+6. 🤖 Doubt Chatbot (Ask Bava)
+User types: “What is AJAX?”
+
+Bot gives:
+
+Short answer
+
+Code example
+
+Exam pattern explanation
+
+7. 📤 Export Notes & PDF Generator
+Generate PDF of each module’s notes
+
+Include user’s bookmarked answers and quiz scores
+
+8. 🌐 Offline Mode (PWA Support)
+Users can access lessons, videos, and quizzes without internet
+
+Saves progress locally and syncs later
+
+9. 🌙 Dark Mode + Tenglish Mode
+Comfortable UI for long coding sessions
+
+Language toggle (Telugu-English mix)
+
+👥 USER JOURNEY:
+Student signs up → selects syllabus
+
+Picks Module → watches video or reads topic
+
+Tries code → gets result live
+
+Takes quiz → gets score + doubt tips
+
+Exports PDF → reads before exam
+
+💻 TECH STACK:
+Layer	Tech
+Frontend	React.js / Next.js + Tailwind CSS
+Backend	Firebase / FastAPI (Python)
+Live Editor	CodeMirror + iframe output
+DB	Firebase Firestore / MongoDB
+AI Doubt Bot	Gemini API / Local LLM
+Auth	Google / Email Login
+Hosting	Vercel / Firebase Hosting
+PWA	Service Workers + IndexedDB
+PDF	jsPDF or html2pdf.js
+
+🎯 TARGET AUDIENCE:
+B.Tech 1st year (CSE/IT/ECE)
+
+Diploma students in Web Programming
+
+BCA/B.Sc CS students
+
+Any beginner who wants to learn web dev in regional + simple style
+
+🏆 USP (Why it's unique?)
+✅ Full syllabus coverage
+✅ Telugu + English teaching
+✅ Live playground + quizzes
+✅ Solved exam paper support
+✅ Offline support + notes export
+✅ Designed for students with zero knowledge
+
+🚀 Future Expansion Ideas:
+Add Bootstrap/React modules
+
+Host hackathons or coding contests
+
+Allow user-submitted questions and challenges
+
+AI code review: “Where is the mistake in this HTML?”
+

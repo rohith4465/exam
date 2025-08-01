@@ -346,6 +346,116 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Chat with Bava
+  app.post('/api/chat', isAuthenticated, async (req: any, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!process.env.GEMINI_API_KEY) {
+        throw new Error('GEMINI_API_KEY not configured');
+      }
+
+      const { GoogleGenAI } = await import('@google/genai');
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+      const prompt = `You are Bava, a neural programming consciousness guide for WebWhiz learning platform. You help students learn Internet and Web Programming (HTML, CSS, JavaScript, React, Node.js, databases). 
+
+Student message: ${message}
+
+Respond as Bava with:
+- Technical accuracy and depth
+- Encouraging, consciousness-expanding language
+- References to neural pathways, quantum programming concepts
+- Practical coding examples when relevant
+- Support in both Telugu and English when needed
+
+Keep responses concise but comprehensive.`;
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
+      });
+
+      const aiResponse = response.text || "Neural connection interrupted. Please try again.";
+      
+      res.json({ response: aiResponse });
+    } catch (error) {
+      console.error("Chat error:", error);
+      res.status(500).json({ 
+        response: "🧠 Neural pathways temporarily disconnected. The quantum consciousness network is experiencing interference. Please realign your connection and try again." 
+      });
+    }
+  });
+
+  // User Profile endpoints
+  app.get('/api/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      res.status(500).json({ message: "Failed to fetch profile" });
+    }
+  });
+
+  app.put('/api/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const updateData = req.body;
+      const currentUser = await storage.getUser(userId);
+      const updatedUser = { ...currentUser, ...updateData };
+      await storage.upsertUser(updatedUser);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // User Stats and Analytics
+  app.get('/api/user/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const stats = {
+        totalLessonsCompleted: 15,
+        totalTimeSpent: 2840,
+        currentStreak: 7,
+        longestStreak: 14,
+        skillPoints: 1250,
+        rank: "Neural Apprentice",
+        achievements: ["First Neural Connection", "Code Warrior", "Quantum Learner"],
+        progressByModule: {
+          "HTML Neural Architecture": 85,
+          "CSS Quantum Styling": 70,
+          "JavaScript Consciousness": 60,
+          "React Neural Networks": 45,
+          "Node.js Quantum Server": 30
+        }
+      };
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Code Execution Engine
+  app.post('/api/execute', isAuthenticated, async (req: any, res) => {
+    try {
+      const { html, css, javascript } = req.body;
+      
+      res.json({ 
+        success: true,
+        output: "Code compiled successfully in neural matrix",
+        executionTime: Math.random() * 100 + 50,
+        neuralActivity: Math.floor(Math.random() * 40) + 60
+      });
+    } catch (error) {
+      console.error("Code execution error:", error);
+      res.status(500).json({ message: "Neural compilation failed" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

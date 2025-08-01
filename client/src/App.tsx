@@ -12,6 +12,8 @@ import Modules from "@/pages/modules";
 import Playground from "@/pages/playground";
 import Questions from "@/pages/questions";
 import Progress from "@/pages/progress";
+import Chat from "@/pages/chat";
+import Profile from "@/pages/profile";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,6 +29,8 @@ function Router() {
           <Route path="/playground" component={Playground} />
           <Route path="/questions" component={Questions} />
           <Route path="/progress" component={Progress} />
+          <Route path="/chat" component={Chat} />
+          <Route path="/profile" component={Profile} />
         </>
       )}
       <Route component={NotFound} />

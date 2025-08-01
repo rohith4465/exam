@@ -11,7 +11,9 @@ import {
   LogOut,
   Menu,
   X,
-  Orbit
+  Orbit,
+  MessageCircle,
+  User
 } from "lucide-react";
 import { useState } from "react";
 
@@ -26,6 +28,8 @@ export function NeuralNavigation() {
     { href: "/playground", label: "Code Laboratory", icon: Code },
     { href: "/questions", label: "Question Archives", icon: FileQuestion },
     { href: "/progress", label: "Progress Matrix", icon: TrendingUp },
+    { href: "/chat", label: "Ask Bava", icon: MessageCircle },
+    { href: "/profile", label: "Neural Profile", icon: User },
   ];
 
   const isActive = (href: string) => {

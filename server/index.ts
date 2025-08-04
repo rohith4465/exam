@@ -1,4 +1,8 @@
+import dotenv from "dotenv";
+dotenv.config();
+import "./env";
 import express, { type Request, Response, NextFunction } from "express";
+import("dotenv").then((dotenv) => dotenv.config());
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -38,12 +42,13 @@ app.use((req, res, next) => {
 
 (async () => {
   // Seed the neural database
-  try {
-    const { seedDatabase } = await import("./seedData");
-    await seedDatabase();
-  } catch (error) {
-    console.log("Neural matrix already initialized or seed failed:", (error as Error).message);
-  }
+  // Disabled seeding to avoid MongoDB timeouts
+  // try {
+  //   const { seedDatabase } = await import("./seedData");
+  //   await seedDatabase();
+  // } catch (error) {
+  //   console.log("Neural matrix already initialized or seed failed:", (error as Error).message);
+  // }
 
   const server = await registerRoutes(app);
 
@@ -71,8 +76,7 @@ app.use((req, res, next) => {
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({
     port,
-    host: "0.0.0.0",
-    reusePort: true,
+    host: "127.0.0.1"
   }, () => {
     log(`serving on port ${port}`);
   });

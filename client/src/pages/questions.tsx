@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
+// import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { NeuralNavigation } from "@/components/neural-navigation";
@@ -44,52 +44,52 @@ const examTypeColors: Record<string, string> = {
 
 export default function Questions() {
   const { toast } = useToast();
-  const { isAuthenticated, isLoading } = useAuth();
+  // const { isAuthenticated, isLoading } = useAuth();
 
   const { data: questionPapers, isLoading: papersLoading } = useQuery({
     queryKey: ['/api/question-papers'],
-    enabled: isAuthenticated,
+    enabled: true,
   });
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // useEffect(() => {
+  //   if (!isLoading && !isAuthenticated) {
+  //     toast({
+  //       title: "Unauthorized",
+  //       description: "You are logged out. Logging in again...",
+  //       variant: "destructive",
+  //     });
+  //     setTimeout(() => {
+  //       window.location.href = "/api/login";
+  //     }, 500);
+  //     return;
+  //   }
+  // }, [isAuthenticated, isLoading, toast]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative">
-            <div className="w-32 h-32 border-4 border-cyan-500/30 rounded-full animate-spin">
-              <div className="absolute inset-2 border-4 border-purple-500/30 rounded-full animate-spin" style={{ animationDirection: 'reverse' }}>
-                <div className="absolute inset-2 border-4 border-pink-500/30 rounded-full animate-spin">
-                  <div className="absolute inset-4 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
-                    <Brain className="text-white text-xl animate-pulse" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p className="mt-6 text-cyan-400 text-xl font-mono">Loading Neural Archives...</p>
-          <p className="text-gray-400 text-sm mt-2">Accessing quantum examination database...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className="min-h-screen bg-black flex items-center justify-center">
+  //       <div className="text-center">
+  //         <div className="relative">
+  //           <div className="w-32 h-32 border-4 border-cyan-500/30 rounded-full animate-spin">
+  //             <div className="absolute inset-2 border-4 border-purple-500/30 rounded-full animate-spin" style={{ animationDirection: 'reverse' }}>
+  //               <div className="absolute inset-2 border-4 border-pink-500/30 rounded-full animate-spin">
+  //                 <div className="absolute inset-4 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
+  //                   <Brain className="text-white text-xl animate-pulse" />
+  //                 </div>
+  //               </div>
+  //             </div>
+  //           </div>
+  //         </div>
+  //         <p className="mt-6 text-cyan-400 text-xl font-mono">Loading Neural Archives...</p>
+  //         <p className="text-gray-400 text-sm mt-2">Accessing quantum examination database...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  // if (!isAuthenticated) {
+  //   return null;
+  // }
 
   const groupedPapers = (questionPapers as QuestionPaper[] || []).reduce((acc: Record<string, QuestionPaper[]>, paper: QuestionPaper) => {
     if (!acc[paper.examType]) {

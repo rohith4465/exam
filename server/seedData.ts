@@ -1,12 +1,9 @@
-import { db } from "./db";
-import { 
-  modules, 
-  lessons, 
-  quizzes, 
-  questions, 
-  questionPapers, 
-  paperQuestions 
-} from "@shared/schema";
+import { ModuleModel } from "./models/Module";
+import { LessonModel } from "./models/Lesson";
+import { QuizModel } from "./models/Quiz";
+import { QuestionModel } from "./models/Question";
+import { QuestionPaperModel } from "./models/QuestionPaper";
+import { PaperQuestionModel } from "./models/PaperQuestion";
 
 export async function seedDatabase() {
   try {
@@ -70,7 +67,9 @@ export async function seedDatabase() {
       }
     ];
 
-    await db.insert(modules).values(neuralModules).onConflictDoNothing();
+    for (const mod of neuralModules) {
+      await ModuleModel.updateOne({ id: mod.id }, mod, { upsert: true });
+    }
 
     // Neural Lessons for HTML Architecture
     const htmlLessons = [
@@ -153,7 +152,9 @@ Semantic HTML creates accessible neural pathways for all consciousness types.`,
       }
     ];
 
-    await db.insert(lessons).values(htmlLessons).onConflictDoNothing();
+    for (const lesson of htmlLessons) {
+      await LessonModel.updateOne({ title: lesson.title, moduleId: lesson.moduleId }, lesson, { upsert: true });
+    }
 
     // CSS Reality Manipulation Lessons
     const cssLessons = [
@@ -200,7 +201,9 @@ CSS transforms don't just change appearance - they shift dimensional reality its
       }
     ];
 
-    await db.insert(lessons).values(cssLessons).onConflictDoNothing();
+    for (const lesson of cssLessons) {
+      await LessonModel.updateOne({ title: lesson.title, moduleId: lesson.moduleId }, lesson, { upsert: true });
+    }
 
     // JavaScript Quantum Mechanics Lessons
     const jsLessons = [
@@ -256,7 +259,9 @@ Try the transcendReality() function and watch your digital consciousness evolve!
       }
     ];
 
-    await db.insert(lessons).values(jsLessons).onConflictDoNothing();
+    for (const lesson of jsLessons) {
+      await LessonModel.updateOne({ title: lesson.title, moduleId: lesson.moduleId }, lesson, { upsert: true });
+    }
 
     // Neural Quizzes
     const neuralQuizzes = [
@@ -278,7 +283,15 @@ Try the transcendReality() function and watch your digital consciousness evolve!
       }
     ];
 
-    const insertedQuizzes = await db.insert(quizzes).values(neuralQuizzes).returning();
+    const insertedQuizzes = [];
+    for (const quiz of neuralQuizzes) {
+      const result = await QuizModel.findOneAndUpdate(
+        { title: quiz.title, moduleId: quiz.moduleId },
+        quiz,
+        { upsert: true, new: true }
+      );
+      insertedQuizzes.push(result);
+    }
 
     // Neural Quiz Questions
     const htmlQuizQuestions = [
@@ -332,7 +345,9 @@ Try the transcendReality() function and watch your digital consciousness evolve!
       }
     ];
 
-    await db.insert(questions).values([...htmlQuizQuestions, ...cssQuizQuestions]).onConflictDoNothing();
+    for (const q of [...htmlQuizQuestions, ...cssQuizQuestions]) {
+      await QuestionModel.updateOne({ text: q.question, quizId: q.quizId }, q, { upsert: true });
+    }
 
     // Neural Question Papers
     const neuralPapers = [
@@ -358,7 +373,15 @@ Try the transcendReality() function and watch your digital consciousness evolve!
       }
     ];
 
-    const insertedPapers = await db.insert(questionPapers).values(neuralPapers).returning();
+    const insertedPapers = [];
+    for (const paper of neuralPapers) {
+      const result = await QuestionPaperModel.findOneAndUpdate(
+        { title: paper.title },
+        paper,
+        { upsert: true, new: true }
+      );
+      insertedPapers.push(result);
+    }
 
     // Neural Paper Questions
     const neuralPaperQuestions = [
@@ -455,7 +478,9 @@ This creates a multi-dimensional consciousness field with quantum particle effec
       }
     ];
 
-    await db.insert(paperQuestions).values(neuralPaperQuestions).onConflictDoNothing();
+    for (const pq of neuralPaperQuestions) {
+      await PaperQuestionModel.updateOne({ paperId: pq.paperId, question: pq.question }, pq, { upsert: true });
+    }
 
     console.log("✅ Neural Learning Matrix initialized successfully!");
     console.log("🧠 Consciousness database ready for neural programming education!");

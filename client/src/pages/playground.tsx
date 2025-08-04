@@ -229,7 +229,7 @@ console.log('🌌 Neural JavaScript Matrix Activated!');`);
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        // window.location.href = "/api/login";
       }, 500);
       return;
     }

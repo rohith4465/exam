@@ -1,3 +1,5 @@
+// File deleted
+// File removed: Storage logic deleted.
 import {
   users,
   modules,
@@ -39,7 +41,6 @@ import {
   type ChatMessage,
   type InsertChatMessage,
 } from "@shared/schema";
-import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
 
 export interface IStorage {

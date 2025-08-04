@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
+// import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { NeuralNavigation } from "@/components/neural-navigation";
@@ -55,57 +55,61 @@ const colorMap: Record<string, string> = {
 
 export default function Modules() {
   const { toast } = useToast();
-  const { isAuthenticated, isLoading } = useAuth();
+  // const { isAuthenticated, isLoading } = useAuth();
 
-  const { data: modules, isLoading: modulesLoading } = useQuery({
+  const { data: modulesRaw, isLoading: modulesLoading } = useQuery({
     queryKey: ['/api/modules'],
-    enabled: isAuthenticated,
+    enabled: true,
   });
+  const modules: Module[] = Array.isArray(modulesRaw) ? modulesRaw : [];
 
-  const { data: progress } = useQuery({
+  const { data: progressRaw } = useQuery({
     queryKey: ['/api/user/progress'],
-    enabled: isAuthenticated,
+    enabled: true,
   });
+  const progress = (progressRaw && typeof progressRaw === 'object' && 'completed' in progressRaw && 'total' in progressRaw)
+    ? progressRaw as { completed: number; total: number }
+    : { completed: 0, total: 1 };
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // useEffect(() => {
+  //   if (!isLoading && !isAuthenticated) {
+  //     toast({
+  //       title: "Unauthorized",
+  //       description: "You are logged out. Logging in again...",
+  //       variant: "destructive",
+  //     });
+  //     setTimeout(() => {
+  //       // window.location.href = "/api/login";
+  //     }, 500);
+  //     return;
+  //   }
+  // }, [isAuthenticated, isLoading, toast]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative">
-            <div className="w-32 h-32 border-4 border-cyan-500/30 rounded-full animate-spin">
-              <div className="absolute inset-2 border-4 border-purple-500/30 rounded-full animate-spin" style={{ animationDirection: 'reverse' }}>
-                <div className="absolute inset-2 border-4 border-pink-500/30 rounded-full animate-spin">
-                  <div className="absolute inset-4 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
-                    <Orbit className="text-white text-xl animate-pulse" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p className="mt-6 text-cyan-400 text-xl font-mono">Loading Neural Modules...</p>
-          <p className="text-gray-400 text-sm mt-2">Initializing consciousness pathways...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className="min-h-screen bg-black flex items-center justify-center">
+  //       <div className="text-center">
+  //         <div className="relative">
+  //           <div className="w-32 h-32 border-4 border-cyan-500/30 rounded-full animate-spin">
+  //             <div className="absolute inset-2 border-4 border-purple-500/30 rounded-full animate-spin" style={{ animationDirection: 'reverse' }}>
+  //               <div className="absolute inset-2 border-4 border-pink-500/30 rounded-full animate-spin">
+  //                 <div className="absolute inset-4 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
+  //                   <Orbit className="text-white text-xl animate-pulse" />
+  //                 </div>
+  //               </div>
+  //             </div>
+  //           </div>
+  //         </div>
+  //         <p className="mt-6 text-cyan-400 text-xl font-mono">Loading Neural Modules...</p>
+  //         <p className="text-gray-400 text-sm mt-2">Initializing consciousness pathways...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  // if (!isAuthenticated) {
+  //   return null;
+  // }
 
   return (
     <>
@@ -183,7 +187,7 @@ export default function Modules() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {modules?.map((module: Module) => {
+            {Array.isArray(modules) && modules.map((module: Module) => {
               const IconComponent = iconMap[module.icon] || Code;
               const gradientClass = colorMap[module.color] || "from-gray-500 to-gray-600";
               

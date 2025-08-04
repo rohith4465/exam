@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@/hooks/useAuth";
+// import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -31,7 +31,7 @@ interface ChatMessage {
 
 export default function Chat() {
   const { toast } = useToast();
-  const { isAuthenticated, isLoading, user } = useAuth();
+  // const { isAuthenticated, isLoading, user } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
@@ -45,19 +45,19 @@ export default function Chat() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [neuralActivity, setNeuralActivity] = useState(0);
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // useEffect(() => {
+  //   if (!isLoading && !isAuthenticated) {
+  //     toast({
+  //       title: "Unauthorized",
+  //       description: "You are logged out. Logging in again...",
+  //       variant: "destructive",
+  //     });
+  //     setTimeout(() => {
+  //       // window.location.href = "/api/login";
+  //     }, 500);
+  //     return;
+  //   }
+  // }, [isAuthenticated, isLoading, toast]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -72,17 +72,19 @@ export default function Chat() {
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
-      const response = await apiRequest("/api/chat", {
-        method: "POST",
-        body: { message }
-      });
-      return response;
+      const response = await apiRequest("POST", "/api/chat", { message });
+      try {
+        const data = await response.json();
+        return data;
+      } catch {
+        return { content: "(No response)" };
+      }
     },
     onSuccess: (data) => {
       const assistantMessage: ChatMessage = {
         id: Date.now().toString(),
         role: 'assistant',
-        content: data.response,
+        content: data.response || data.content || "(No response)",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, assistantMessage]);
@@ -122,9 +124,9 @@ export default function Chat() {
     }
   };
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  // if (!isAuthenticated) {
+  //   return null;
+  // }
 
   return (
     <>
